@@ -1,13 +1,13 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1796080161224,
+    "generatedTime": 1796102141560,
     "data": [
         {
             "type": "file",
             "name": ".ftp-deploy-sync-state.json",
             "size": 1490,
-            "hash": "c12c61457c4d0cb1d2d4e79e4fc36161deb49aa3c8aae3ee7029ed73156dda9b"
+            "hash": "ca15ae9293b7fb2836b106324b5f41982755c89e55ca319011ae7913135db5ba"
         },
         {
             "type": "folder",
@@ -15,15 +15,15 @@
         },
         {
             "type": "file",
-            "name": "toronto/2026-09.json",
-            "size": 195481,
-            "hash": "4c93dfd77dd2bb50e8ed837ffb0834e36c6debd7005513a6e7b259c78cd67a13"
-        },
-        {
-            "type": "file",
             "name": "toronto/2026-10.json",
             "size": 193610,
             "hash": "3fcd10c43389ba526acecfb956c91710447aa91f0ded195805b3b8fac07d5956"
+        },
+        {
+            "type": "file",
+            "name": "toronto/2026-09.json",
+            "size": 195481,
+            "hash": "4c93dfd77dd2bb50e8ed837ffb0834e36c6debd7005513a6e7b259c78cd67a13"
         },
         {
             "type": "file",
@@ -34,8 +34,8 @@
         {
             "type": "file",
             "name": "toronto/2026-12.json",
-            "size": 32368,
-            "hash": "e315519344935efad2b8886794094a736f0654bc5ec017589bffdd7272f7fd6f"
+            "size": 40724,
+            "hash": "048e17f7d4798a3157d32a44408d9f1bd51961fc14d8f6f68bea3595bb355401"
         }
     ]
 }
