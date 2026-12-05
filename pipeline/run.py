@@ -258,6 +258,15 @@ def run_city(city_id: str, api_key: str, window_days: int, force_refresh: bool) 
     # with the venue's full capacity. Rules: config/event_filters.json.
     matched = eventfilter.apply(matched)
 
+    # One crowd per venue per start time: a game listed twice, or a pass
+    # listed beside the game, is one audience, not two.
+    def _venue_id(ev: dict) -> str | None:
+        tm_venues = (ev.get("_embedded") or {}).get("venues") or []
+        entry = whitelist.find_match(tm_venues[0], venues) if tm_venues else None
+        return entry.get("id") if entry else None
+
+    matched = eventfilter.collapse_same_start(matched, _venue_id)
+
     buckets = _bucket_by_local_day(matched, tz)
 
     # Track per-day scored event counts so we can fire the zero-event

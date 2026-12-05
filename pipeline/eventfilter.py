@@ -19,6 +19,11 @@ configured city gets the same hygiene. Two rule kinds:
 * ``exclude_name_patterns``: case-insensitive substrings matched against
   the event name.
 
+``collapse_same_start`` runs after the exclusion filter: listings at the
+same venue with the same start time count as one crowd (a game listed
+twice, a multi-day pass beside the game). Different start times are
+never merged.
+
 A missing or malformed config file disables filtering (fail-open: an
 extra tour listing is a smaller error than an empty forecast). Every
 exclusion is logged with its rule so the operator can audit what the
@@ -133,5 +138,79 @@ def apply(events: list[dict]) -> list[dict]:
         log.info(
             "[filter] %d of %d whitelisted listings excluded as non-crowd events",
             sum(excluded.values()), len(events),
+        )
+    return kept
+
+
+def _start_key(event: dict) -> str | None:
+    """The event's start as listed: UTC dateTime, else localDate + localTime."""
+    start = (event.get("dates") or {}).get("start") or {}
+    if start.get("dateTime"):
+        return start["dateTime"]
+    if start.get("localDate"):
+        return f"{start['localDate']}T{start.get('localTime') or ''}"
+    return None
+
+
+def _primary_segment(event: dict) -> str:
+    cl = (event.get("classifications") or [{}])[0]
+    if not isinstance(cl, dict):
+        return ""
+    return ((cl.get("segment") or {}).get("name") or "").strip().lower()
+
+
+def collapse_same_start(events: list[dict], venue_key) -> list[dict]:
+    """One crowd per venue per start time.
+
+    Two listings at the same venue with the same start time are one
+    audience: a game listed twice, or a multi-day pass listed beside the
+    single game. Only the first is kept, preferring one whose segment is
+    not Miscellaneous; every listing at one venue scores the same
+    capacity, so which copy survives doesn't change the numbers.
+
+    Listings with DIFFERENT start times are always kept, even when their
+    crowd windows overlap: an early and a late show (7:00 and 9:30 PM)
+    are two audiences, and a 1:30 PM + 7:00 PM doubleheader is two
+    crowds. ``venue_key(event)`` returns the whitelist venue id, or None
+    to leave the listing alone.
+    """
+    groups: dict[tuple[str, str], list[dict]] = {}
+    order: list[dict | tuple[str, str]] = []
+    for ev in events:
+        venue = venue_key(ev)
+        start = _start_key(ev)
+        if venue is None or start is None:
+            order.append(ev)
+            continue
+        key = (venue, start)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(ev)
+
+    kept: list[dict] = []
+    collapsed = 0
+    for item in order:
+        if isinstance(item, dict):
+            kept.append(item)
+            continue
+        listings = groups[item]
+        best = next(
+            (ev for ev in listings if _primary_segment(ev) != "miscellaneous"),
+            listings[0],
+        )
+        kept.append(best)
+        for ev in listings:
+            if ev is best:
+                continue
+            collapsed += 1
+            log.info(
+                "[filter] collapsed %r into %r — same venue and start time",
+                ev.get("name") or "(unnamed)", best.get("name") or "(unnamed)",
+            )
+    if collapsed:
+        log.info(
+            "[filter] %d listings collapsed into another at the same venue and start",
+            collapsed,
         )
     return kept
