@@ -129,7 +129,7 @@
    *   today        today's date in the city's timezone
    *   forecastFor  fn(date) -> forecast-shaped object, or null
    *   isLive       fn(date) -> true when the day is in the live window
-   *   verdictOf    fn(forecast) -> 'Quiet' | 'Moderate' | 'Busy' | 'Severe'
+   *   verdictOf    fn(forecast) -> 'Quiet' | 'Light' | 'Moderate' | 'Busy' | 'Severe'
    *   summaryFor   fn(forecast) -> short string under the verdict
    *   drawSpark    fn(canvas, forecast) — mini graph, called after layout
    *   minMonth     earliest month worth offering, or null

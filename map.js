@@ -150,7 +150,7 @@
       hexToRgb(tokenColor('color.heatmap.s1', '#22C55E')),
       hexToRgb(tokenColor('color.heatmap.s2', '#EAB308')),
       hexToRgb(tokenColor('color.heatmap.s3', '#F97316')),
-      hexToRgb(tokenColor('color.heatmap.s4', '#EF4444'))
+      hexToRgb(tokenColor('color.heatmap.s4', '#D946EF'))
     ];
     return stops;
   }
@@ -235,8 +235,10 @@
         // Absolute scale (the Severe threshold, see heatScaleFor). The
         // heat dims and brightens as the scrubber moves AND stays
         // comparable across days. Falls back to grid max only if missing.
-        this._normMax = (typeof peakValue === 'number' && peakValue > 0)
-          ? peakValue : null;
+        // A function (the shared level scale) or a plain maximum.
+        this._normMax = (typeof peakValue === 'function' ||
+          (typeof peakValue === 'number' && peakValue > 0)) ? peakValue : null;
+        this._floor = (typeof peakValue === 'function') ? peakValue.floor : null;
         this._redraw();
       },
 
@@ -309,6 +311,9 @@
         // anchors t≈1 at the brightest pixel of the peak bucket. Falls
         // back to the per-redraw grid max if peak_value wasn't supplied.
         var maxV = this._normMax;
+        var scaleFn = typeof maxV === 'function' ? maxV : null;
+        var floor = this._floor;
+        if (scaleFn) maxV = 1;
         if (!(maxV > 0)) {
           maxV = 0;
           for (var k = 0; k < grid.length; k++) if (grid[k] > maxV) maxV = grid[k];
@@ -321,8 +326,14 @@
         // upscaled (smooth interpolation = soft falloff for free).
         var img = ctx.createImageData(gw, gh);
         for (var j = 0; j < grid.length; j++) {
-          var v = grid[j] / maxV;
-          if (v < 0.03) continue;  // skip the long tail — keeps the blob honest-sized
+          var v;
+          if (scaleFn) {
+            if (grid[j] < floor) continue;  // skip the long tail — keeps the blob honest-sized
+            v = scaleFn(grid[j]);
+          } else {
+            v = grid[j] / maxV;
+            if (v < 0.03) continue;
+          }
           var t = clamp(v, 0, 1);
           var rgb = colorAt(t, ramp);
           // Alpha ramps with intensity so the basemap stays readable
@@ -366,9 +377,10 @@
   function verdictBandColor(verdict) {
     var key = (verdict || '').toLowerCase();
     if (key === 'quiet')    return tokenColor('color.verdict.quiet', '#22C55E');
+    if (key === 'light')    return tokenColor('color.verdict.light', '#A3E635');
     if (key === 'moderate') return tokenColor('color.verdict.moderate', '#EAB308');
     if (key === 'busy')     return tokenColor('color.verdict.busy', '#F97316');
-    if (key === 'severe')   return tokenColor('color.verdict.severe', '#EF4444');
+    if (key === 'severe')   return tokenColor('color.verdict.severe', '#D946EF');
     return tokenColor('color.text.accent', '#34D399');
   }
 
@@ -837,13 +849,20 @@
     return _map;
   }
 
-  // Absolute heat scale. Normalizing against the Severe threshold (the
-  // same number the day verdict uses) means a quiet day paints a faint
-  // teal smudge and only a stacked stadium night reaches full red — the
-  // colour now means the same thing on every day. Falls back to the
-  // day's own peak for forecast files written before thresholds shipped.
+  // Absolute heat scale: the same level scale as the chart and the day
+  // cards (EFTimeline.levelScale), so a pixel's colour means the same
+  // rating band on every day and the hottest colour is Severe's.
+  // The long-tail floor is absolute: 40 % of the Quiet line (about the
+  // old 3 %-of-Severe cut). Day files without the five-level
+  // thresholds keep the old linear scale against the Severe line.
   function heatScaleFor(forecast) {
     var t = forecast && forecast.thresholds;
+    if (t && typeof t.TM === 'number' && typeof t.T1 === 'number' &&
+        window.EFTimeline && window.EFTimeline.levelScale) {
+      var fn = window.EFTimeline.levelScale(forecast);
+      fn.floor = t.T1 * 0.4;
+      return fn;
+    }
     if (t && typeof t.T3 === 'number' && t.T3 > 0) return t.T3;
     return forecast && forecast.peak_value;
   }

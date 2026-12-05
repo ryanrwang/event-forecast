@@ -242,8 +242,8 @@ a:visited {
 }
 
 .status-banner[data-kind="error"] {
-  border-color: color-mix(in srgb, var(--color-verdict-severe) 55%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-verdict-severe) 8%, transparent), transparent 70%),
+  border-color: color-mix(in srgb, var(--color-status-danger) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-status-danger) 8%, transparent), transparent 70%),
               var(--color-bg-raised);
 }
 
@@ -263,8 +263,8 @@ a:visited {
 }
 
 .status-banner[data-kind="error"] .status-banner__dot {
-  background: var(--color-verdict-severe);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-verdict-severe) 25%, transparent);
+  background: var(--color-status-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-status-danger) 25%, transparent);
 }
 
 .status-banner__content {
@@ -563,6 +563,7 @@ a:visited {
 }
 
 .cal-cell[data-verdict="quiet"]    { --verdict-color: var(--color-verdict-quiet); }
+.cal-cell[data-verdict="light"]    { --verdict-color: var(--color-verdict-light); }
 .cal-cell[data-verdict="moderate"] { --verdict-color: var(--color-verdict-moderate); }
 .cal-cell[data-verdict="busy"]     { --verdict-color: var(--color-verdict-busy); }
 .cal-cell[data-verdict="severe"]   { --verdict-color: var(--color-verdict-severe); }
@@ -969,6 +970,7 @@ a:visited {
 }
 
 .day-pill[data-verdict="quiet"]    { --verdict-color: var(--color-verdict-quiet); }
+.day-pill[data-verdict="light"]    { --verdict-color: var(--color-verdict-light); }
 .day-pill[data-verdict="moderate"] { --verdict-color: var(--color-verdict-moderate); }
 .day-pill[data-verdict="busy"]     { --verdict-color: var(--color-verdict-busy); }
 .day-pill[data-verdict="severe"]   { --verdict-color: var(--color-verdict-severe); }
@@ -1128,6 +1130,7 @@ a:visited {
 }
 
 .forecast-detail__title[data-verdict="quiet"]    { --verdict-color: var(--color-verdict-quiet); }
+.forecast-detail__title[data-verdict="light"]    { --verdict-color: var(--color-verdict-light); }
 .forecast-detail__title[data-verdict="moderate"] { --verdict-color: var(--color-verdict-moderate); }
 .forecast-detail__title[data-verdict="busy"]     { --verdict-color: var(--color-verdict-busy); }
 .forecast-detail__title[data-verdict="severe"]   { --verdict-color: var(--color-verdict-severe); }

@@ -3,7 +3,7 @@
 Constants below are LOCKED by the M1 modeling spec. Do not tune them
 here — calibration adjustments go through the modeling spec + decisions
 log first, then propagate to this file. Verdict thresholds are
-documented placeholders awaiting calibration (see 10-decisions-log.md).
+calibrated against the archive (see 10-decisions-log.md).
 """
 
 from __future__ import annotations
@@ -22,15 +22,18 @@ CATEGORY_WEIGHT = {
 }
 _DEFAULT_CATEGORY = "family_other"
 
-# Verdict thresholds. Calibrated 2026-09-03 against observed Toronto
-# weeks (see 10-decisions-log.md, "Verdict recalibration"): a single
-# arena game (~20k) lands Moderate, a single stadium game (~30-45k)
-# lands Busy, and Severe is reserved for stacked nights — two
-# stadium-scale events, or a stadium plus an arena the same evening.
-T1 = 5.0   # < T1            -> Quiet     (theatre-only nights)
-T2 = 30.0  # T1..T2          -> Moderate  (one arena game / mid-size show)
-T3 = 65.0  # T2..T3          -> Busy      (one stadium game or concert)
-           # >= T3           -> Severe    (stacked stadium-scale nights)
+# Verdict thresholds, on the day's busyness PEAK (the highest point of
+# the 15-minute timeline the chart draws), not on peak_proxy. Since
+# 2026-12-04: five levels, and the rating reads the same number the
+# curve shows, so a curve's height and its rating always agree (see
+# 10-decisions-log.md, "Rated by the peak"). Key names keep their
+# roles: T1 = first level above Quiet, T2 = Busy, T3 = Severe (the map
+# and timeline scales read T3); TM (Moderate) sits between.
+T1 = 5.0   # < T1            -> Quiet     (nothing, or theatre only)
+TM = 18.0  # T1..TM          -> Light     (Coliseum, amphitheatre, theatres)
+T2 = 30.0  # TM..T2          -> Moderate  (one NHL / NBA game)
+T3 = 50.0  # T2..T3          -> Busy      (a stadium, or two big venues at once)
+           # >= T3           -> Severe    (stacked stadium-scale crowds at once)
 
 # Time-of-day concentration weights for the M1 verdict proxy. The real
 # 15-minute busyness timeline lands in M3; until then, we sum impacts
@@ -136,9 +139,11 @@ def proxy_contribution(impact: float | None, start_local) -> float:
 def daily_verdict(day_events: list[dict]) -> tuple[str, float]:
     """Return (verdict_label, peak_proxy) for one day's scored events.
 
-    peak_proxy is the time-of-day-weighted sum of event impacts. M1 uses
-    this as a coarse proxy until the M3 timeline produces a true peak.
-    Verdict label is bucketed against T1/T2/T3.
+    peak_proxy is the time-of-day-weighted sum of event impacts. It is
+    still shipped (and archived as ``score``) but no longer rates the
+    day: the verdict comes from the timeline peak, via verdict_label,
+    once the curves are built. The label returned here buckets
+    peak_proxy and is kept only for callers that have no timeline.
     """
     peak = 0.0
     for ev in day_events:
@@ -150,16 +155,22 @@ def daily_verdict(day_events: list[dict]) -> tuple[str, float]:
         peak += float(impact) * _tod_weight(hour)
 
     peak = round(peak, 2)
+    return verdict_label(peak), peak
 
+
+def verdict_label(peak: float) -> str:
+    """Bucket a day's busyness peak into one of the five verdict levels."""
     if peak < T1:
         label = "Quiet"
+    elif peak < TM:
+        label = "Light"
     elif peak < T2:
         label = "Moderate"
     elif peak < T3:
         label = "Busy"
     else:
         label = "Severe"
-    return label, peak
+    return label
 
 
-THRESHOLDS = {"T1": T1, "T2": T2, "T3": T3}
+THRESHOLDS = {"T1": T1, "TM": TM, "T2": T2, "T3": T3}

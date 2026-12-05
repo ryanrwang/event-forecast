@@ -719,3 +719,87 @@ Severe fell from 41 of 97 days to 13 once they were removed.
 Scoring constants and verdict thresholds are unchanged: the inputs got
 honest, not the scale. The archived days before this change keep their
 inflated numbers; re-scoring them is a separate decision.
+
+## 2026-12-04 — Five levels, rated by the peak, Severe in magenta
+
+### Five verdict levels (operator-approved)
+
+Once add-ons stopped counting, Moderate still held 45 of the 97
+archived days and lumped a Marlies or Coca-Cola Coliseum night with a
+Leafs or Raptors game. The operator found the rating "all or nothing".
+A fifth level, **Light**, now sits between Quiet and Moderate.
+
+### Rated by the curve's peak, not the day's sum (reverses 2026-09-03)
+
+Side by side, Busy and Severe were barely distinguishable, for two
+reasons. The rating added up every event's impact (`peak_proxy`) while
+every graph drew the 15-minute timeline, so a Severe day with events
+spread through the afternoon and evening drew lower than some Busy days
+(archive graph peaks: Busy up to 54, Severe from 39). And Busy orange
+and Severe red were 25° of hue apart.
+
+The day is now rated on `peak_value`, the highest point of the timeline
+the chart draws, so a curve's height and its rating always agree.
+`peak_proxy` is still computed, shipped and archived as `score`, but
+rates nothing. The 2026-09-03 entry kept the sum because "an afternoon
+game plus an evening concert stack" was taken to match "how busy is the
+day"; the operator chose the opposite after seeing the two disagree on
+screen. A day with events spread out now rates lower: Oct 3 (Argonauts
+afternoon, Leafs and Foster The People evening) is Busy, not Severe.
+
+| Level | Peak | Typical day |
+|---|---|---|
+| Quiet | < 5 | nothing, or theatre only |
+| Light | 5–18 | Coliseum, amphitheatre or theatres |
+| Moderate | 18–30 | one NHL / NBA game |
+| Busy | 30–50 | a stadium, or two big venues at once |
+| Severe | ≥ 50 | stacked stadium-scale crowds at once |
+
+On the archive (Sept 5 – Dec 10): Quiet 10, Light 14, Moderate 41,
+Busy 20, Severe 12. The archive has no summer stadium-concert season,
+so this is not a full-year calibration.
+
+**Threshold keys keep their roles.** `T1` is the first level above
+Quiet, `T2` the Busy line, `T3` the Severe line; the new Moderate line
+ships as `TM`. A day file without `TM` keeps its old four levels and
+its old linear scale in the frontend. The "Ratings follow filters"
+switch now rates the filtered view's rebuilt peak instead of summing
+`proxy_contribution`.
+
+### One level scale for every graph and the map
+
+The chart, the brush, the day-card graphs and the map heat share
+`EFTimeline.levelScale`: each level gets an equal fifth of the height
+(Quiet 0–20 %, Light 20–40 %, Moderate 40–60 %, Busy 60–80 %, Severe
+80–100 %, Severe's band running to twice its line or the day's peak).
+The straight 0 → Severe scale squeezed Quiet and Light into the bottom
+quarter. The chart draws dashed Light, Moderate, Busy and Severe lines,
+now evenly spaced, and the day cards carry the same lines faintly. The
+heat's long-tail cut is absolute (40 % of the Quiet line, about the old
+3 %-of-Severe cut).
+
+### Severe is magenta
+
+`verdict.severe` and the heat ramp's top stop are `#D946EF`, the
+magenta a weather radar uses above red, so Severe no longer blends with
+Busy's orange. Light is a lime (`#A3E635`) between Quiet's green and
+Moderate's amber. The data-error banner, which had borrowed the Severe
+colour, now uses `status.danger` so it stays red.
+
+### Archive re-scored once
+
+The month calendar showed the inflated pre-fix verdicts for every
+archived day. `pipeline/rescore_history.py` rewrote all 97 days once:
+listings at the same venue and start time collapse to one (every Upsell
+add-on shares its game's venue and start, and the archive keeps no TM
+type), then score, timeline, peak and per-event peak intensity are
+rebuilt from the survivors' start, end and category with the live
+`timecurves` math, and the verdict is rated on the peak with the five
+levels. Before rewriting, every stored timeline was checked to rebuild
+from its events to within rounding (worst 0.02), so the re-score is
+exact. 94 listings were removed; the script is idempotent.
+
+This bends "an archived day records what was actually modeled": the
+records now say what the current model makes of those days. Accepted
+because the old numbers were a bug and an outdated rating, and no field
+was added, so records stay a field-subset of the live shape.
