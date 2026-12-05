@@ -499,8 +499,12 @@
     var t = thresholds || {};
     var t1 = typeof t.T1 === 'number' ? t.T1 : 5;
     var t2 = typeof t.T2 === 'number' ? t.T2 : 30;
-    var t3 = typeof t.T3 === 'number' ? t.T3 : 65;
+    var t3 = typeof t.T3 === 'number' ? t.T3 : 50;
+    // TM (the Moderate line) arrived with the Light level. A day file
+    // without it keeps its old four levels: no Light band.
+    var tm = typeof t.TM === 'number' ? t.TM : (t.T2 === undefined ? 18 : t1);
     if (peak < t1) return 'Quiet';
+    if (peak < tm) return 'Light';
     if (peak < t2) return 'Moderate';
     if (peak < t3) return 'Busy';
     return 'Severe';
@@ -508,23 +512,16 @@
 
   // The verdict shown for a day. Default: the server's full-model
   // verdict. In 'filtered' mode (opt-in switch) the day re-buckets from
-  // only the visible events' proxy_contribution (impact × time-of-day
-  // weight, shipped per event) against the same thresholds the
-  // pipeline used. Falls back to raw impact for pre-`proxy_contribution`
-  // day files.
+  // the peak of the curve rebuilt from only the visible events (the
+  // same number the pipeline rates on, see filteredForecast), against
+  // the same thresholds the pipeline used.
   function displayVerdict(forecast) {
     if (!forecast) return '—';
     if (state.verdictMode !== 'filtered' || !viewFilterActive()) {
       return forecast.verdict || '—';
     }
-    var events = ((filteredForecast(forecast) || {}).events) || [];
-    var peak = 0;
-    events.forEach(function (ev) {
-      peak += (typeof ev.proxy_contribution === 'number')
-        ? ev.proxy_contribution
-        : (ev.impact || 0);
-    });
-    return bucketVerdict(peak, forecast.thresholds);
+    var view = filteredForecast(forecast) || {};
+    return bucketVerdict(view.peak_value || 0, forecast.thresholds);
   }
 
   function rerenderAll() {

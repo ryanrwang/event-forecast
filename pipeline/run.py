@@ -319,7 +319,7 @@ def run_city(city_id: str, api_key: str, window_days: int, force_refresh: bool) 
         forecast_events.extend(manual_events.forecast_entries_for_day(manual, day_key, tz))
 
         forecast_events.sort(key=lambda e: e["impact"], reverse=True)
-        verdict, peak_proxy = scoring.daily_verdict(forecast_events)
+        _, peak_proxy = scoring.daily_verdict(forecast_events)
 
         # Strip the parser cookie before writing.
         for e in forecast_events:
@@ -332,6 +332,10 @@ def run_city(city_id: str, api_key: str, window_days: int, force_refresh: bool) 
         timeline = timecurves.build_daily_timeline(forecast_events)
         peak_bucket, peak_value = timecurves.pick_peak_bucket(timeline)
         timecurves.annotate_peak_intensity(forecast_events, peak_bucket)
+
+        # The day is rated by the curve's highest point, so the chart's
+        # height and the rating always agree.
+        verdict = scoring.verdict_label(round(peak_value, 3))
 
         # M4: server-computed avoid windows (single source of truth for
         # timeline bands + transit-station flagging) and per-event

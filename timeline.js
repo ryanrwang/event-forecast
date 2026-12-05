@@ -165,9 +165,10 @@
   function verdictColor(verdict) {
     var key = (verdict || '').toLowerCase();
     if (key === 'quiet')    return tokenColor('color.verdict.quiet', '#22C55E');
+    if (key === 'light')    return tokenColor('color.verdict.light', '#A3E635');
     if (key === 'moderate') return tokenColor('color.verdict.moderate', '#EAB308');
     if (key === 'busy')     return tokenColor('color.verdict.busy', '#F97316');
-    if (key === 'severe')   return tokenColor('color.verdict.severe', '#EF4444');
+    if (key === 'severe')   return tokenColor('color.verdict.severe', '#D946EF');
     return tokenColor('color.text.accent', '#34D399');
   }
 
@@ -501,9 +502,53 @@
     return clamp(raw, vis.from, vis.to - 1);
   }
 
-  function valueToY(v, plotTop, plotBot, maxV) {
-    var t = maxV > 0 ? clamp(v / maxV, 0, 1) : 0;
+  // `scale` is a function value -> [0, 1] (see levelScale), or a plain
+  // maximum for a linear scale.
+  function valueToY(v, plotTop, plotBot, scale) {
+    var t = typeof scale === 'function'
+      ? clamp(scale(v), 0, 1)
+      : (scale > 0 ? clamp(v / scale, 0, 1) : 0);
     return plotBot - t * (plotBot - plotTop);
+  }
+
+  // Vertical scale shared by the chart, the brush, the day cards and
+  // the map heat. Each verdict level gets an equal band of height:
+  // Quiet 0-20 %, Light 20-40 %, Moderate 40-60 %, Busy 60-80 %,
+  // Severe 80-100 %. The day is rated by its curve's peak, so where the
+  // curve tops out IS its rating, and every level reads as a distinct
+  // step (a straight 0 -> Severe scale squeezed Quiet and Light into the
+  // bottom quarter). Severe's band runs to twice its threshold, or to
+  // the day's peak when that is higher, so nothing clips.
+  // Day files without TM (written before the Light level) keep the old
+  // linear scale: the Severe line plus headroom.
+  var LEVEL_BAND = 0.2;
+  var SCALE_HEADROOM = 1.15;
+  function levelStops(thresholds) {
+    var t = thresholds || {};
+    if (typeof t.T1 !== 'number' || typeof t.TM !== 'number' ||
+        typeof t.T2 !== 'number' || typeof t.T3 !== 'number') return null;
+    return [0, t.T1, t.TM, t.T2, t.T3];
+  }
+  function levelScale(forecast) {
+    var stops = levelStops(forecast && forecast.thresholds);
+    var peak = (forecast && forecast.peak_value) || 0;
+    if (!stops) {
+      var t3 = (forecast && forecast.thresholds && forecast.thresholds.T3) || 0;
+      var maxV = Math.max(t3 * SCALE_HEADROOM, peak * 1.05) || 1;
+      return function (v) { return v / maxV; };
+    }
+    var top = Math.max(stops[4] * 2, peak * 1.05);
+    var edges = stops.concat([top]);
+    return function (v) {
+      if (!(v > 0)) return 0;
+      for (var i = 0; i < 5; i++) {
+        var lo = edges[i], hi = edges[i + 1];
+        if (v < hi || i === 4) {
+          return Math.min(1, (i + (v - lo) / ((hi - lo) || 1)) * LEVEL_BAND);
+        }
+      }
+      return 1;
+    };
   }
 
   // Fraction [0, 1] of the visible axis for a bucket position — the
@@ -617,17 +662,32 @@
     var to = clamp(typeof opts.to === 'number' ? opts.to : n, from + 2, n);
     var peakValue = (forecast && forecast.peak_value) || 0;
     var peakBucket = (forecast && typeof forecast.peak_bucket === 'number') ? forecast.peak_bucket : -1;
-    var t = forecast && forecast.thresholds;
-    var maxV = Math.max(peakValue, (t && typeof t.T3 === 'number') ? t.T3 : 0) || 1;
+    var scale = levelScale(forecast);
+    var stops = levelStops(forecast && forecast.thresholds);
     var color = verdictColor(opts.verdict || (forecast && forecast.verdict));
 
     var W = size.w, H = size.h;
     var plotTop = SPARK_TOP, plotBot = H - SPARK_PAD;
     var inner = W - SPARK_PAD * 2;
     var xOf = function (b) { return SPARK_PAD + ((b - from) / (to - from)) * inner; };
-    var yOf = function (v) { return valueToY(v, plotTop, plotBot, maxV); };
+    var yOf = function (v) { return valueToY(v, plotTop, plotBot, scale); };
 
     ctx.clearRect(0, 0, W, H);
+
+    // Faint level lines, so the card's height reads as its rating.
+    if (stops) {
+      ctx.strokeStyle = tokenColor('color.border.subtle', 'rgba(255,255,255,0.06)');
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      for (var sl = 1; sl < stops.length; sl++) {
+        var sy = Math.round(yOf(stops[sl])) + 0.5;
+        ctx.moveTo(SPARK_PAD, sy);
+        ctx.lineTo(W - SPARK_PAD, sy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // Baseline with 6-hour stubs, so the cards line up by time.
     ctx.strokeStyle = tokenColor('color.border.base', 'rgba(255,255,255,0.10)');
@@ -672,18 +732,11 @@
     }
   }
 
-  // Vertical scale of the chart and the brush: the Severe threshold
-  // with a little headroom, or the day's peak when it climbs higher.
-  // The SAME every day, so a Quiet day draws low and a Severe day
-  // fills the plot (the day cards work the same way). The main chart
-  // used to stretch each day to its own peak, which made a Quiet
-  // Sunday look like a Severe Saturday.
-  var SCALE_HEADROOM = 1.15;
-  function chartMax() {
-    var t = _forecast && _forecast.thresholds;
-    var t3 = (t && typeof t.T3 === 'number') ? t.T3 : 0;
-    var peak = (_forecast && _forecast.peak_value) || 0;
-    return Math.max(t3 * SCALE_HEADROOM, peak * 1.05) || 1;
+  // Vertical scale of the chart and the brush: levelScale above. The
+  // SAME every day, so a Quiet day draws low and a Severe day fills the
+  // plot (the day cards work the same way).
+  function chartScale() {
+    return levelScale(_forecast);
   }
 
   // ─────────── Main chart ───────────
@@ -698,7 +751,7 @@
     var peakValue = _forecast.peak_value || 0;
     var peakBucket = (typeof _forecast.peak_bucket === 'number') ? _forecast.peak_bucket : 0;
     var verdict = _forecast.verdict;
-    var maxV = chartMax();
+    var scale = chartScale();
 
     var W = size.w, H = size.h;
     var plotTop = MT, plotBot = H - MB;
@@ -743,13 +796,18 @@
       _ctx.stroke();
     }
 
-    // Verdict thresholds: where a day turns Busy and Severe. Dashed,
-    // in the verdict colour, labelled at the right edge, so the height
-    // of the curve means the same thing every day.
+    // Verdict thresholds: where a day turns Light, Moderate, Busy and Severe.
+    // Dashed, in the verdict colour, labelled at the right edge, so the
+    // height of the curve means the same thing every day. On the level
+    // scale they are evenly spaced. TM (Moderate) is absent from day
+    // files written before the Light level; those draw Busy / Severe.
     var th = _forecast.thresholds || {};
+    if (typeof th.TM !== 'number') th = { T2: th.T2, T3: th.T3 };
     var levels = [
-      { v: th.T2, label: 'Busy',   color: verdictColor('busy') },
-      { v: th.T3, label: 'Severe', color: verdictColor('severe') }
+      { v: th.T1, label: 'Light',    color: verdictColor('light') },
+      { v: th.TM, label: 'Moderate', color: verdictColor('moderate') },
+      { v: th.T2, label: 'Busy',     color: verdictColor('busy') },
+      { v: th.T3, label: 'Severe',   color: verdictColor('severe') }
     ];
     _ctx.font = tokenColor('typography.tiny', '11px') + ' ' + tokenColor('typography.font.mono', FONT_FALLBACK);
     _ctx.textAlign = 'right';
@@ -757,8 +815,8 @@
     _ctx.setLineDash([3, 4]);
     for (var lv = 0; lv < levels.length; lv++) {
       var level = levels[lv];
-      if (typeof level.v !== 'number' || level.v <= 0 || level.v >= maxV) continue;
-      var ly = Math.round(valueToY(level.v, plotTop, plotBot, maxV)) + 0.5;
+      if (typeof level.v !== 'number' || level.v <= 0 || scale(level.v) >= 1) continue;
+      var ly = Math.round(valueToY(level.v, plotTop, plotBot, scale)) + 0.5;
       _ctx.strokeStyle = hexToRgba(level.color, 0.45);
       _ctx.lineWidth = 1;
       _ctx.beginPath();
@@ -815,7 +873,7 @@
     _ctx.clip();
     var pts = curvePoints(timeline, Math.floor(vis.from), Math.ceil(vis.to),
       function (b) { return bucketToX(b, size, vis); },
-      function (v) { return valueToY(v, plotTop, plotBot, maxV); });
+      function (v) { return valueToY(v, plotTop, plotBot, scale); });
     strokeAndFillCurve(_ctx, pts, plotBot, hexToRgba(accentRgb, 0.95), grad, 1.5);
     _ctx.restore();
 
@@ -834,7 +892,7 @@
       _ctx.moveTo(Math.round(sxC) + 0.5, plotTop - 4);
       _ctx.lineTo(Math.round(sxC) + 0.5, plotBot + 4);
       _ctx.stroke();
-      var syHandle = valueToY(timeline[bIdx] || 0, plotTop, plotBot, maxV);
+      var syHandle = valueToY(timeline[bIdx] || 0, plotTop, plotBot, scale);
       _ctx.fillStyle = scrubColor;
       _ctx.beginPath();
       _ctx.arc(sxC, syHandle, 4, 0, Math.PI * 2);
@@ -929,7 +987,7 @@
     var accentRgb = tokenColor('color.text.accent', '#34D399');
     var pts = curvePoints(timeline, 0, n,
       function (b) { return bucketToX(b, size, full); },
-      function (v) { return valueToY(v, top, bot, chartMax()); });
+      function (v) { return valueToY(v, top, bot, chartScale()); });
     strokeAndFillCurve(_brushCtx, pts, bot, hexToRgba(accentRgb, 0.55), hexToRgba(accentRgb, 0.12), 1);
 
     // Dim what's outside the selected range.
@@ -1875,6 +1933,7 @@
   }
 
   window.EFTimeline = {
+    levelScale: levelScale,
     ensureTimeline: ensureTimeline,
     setForecast: setForecast,
     setEvents: setEvents,

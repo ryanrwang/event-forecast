@@ -72,9 +72,11 @@
       // the verdict-to-color mapping itself is a SEMANTIC token below.
       verdict: {
         quiet:    '#22C55E',  // green
+        light:    '#A3E635',  // lime, between green and amber
         moderate: '#EAB308',  // amber
         busy:     '#F97316',  // orange
-        severe:   '#EF4444'   // red
+        severe:   '#D946EF'   // magenta, the top band of a weather radar;
+                              // clearly apart from Busy's orange
       },
       // Heatmap intensity ramp — used by the M2 map heatmap canvas
       // overlay. Five stops from coolest (low intensity, still visible
@@ -87,7 +89,7 @@
         1: '#22C55E',  // green
         2: '#EAB308',  // amber
         3: '#F97316',  // orange
-        4: '#EF4444'   // red — peak
+        4: '#D946EF'   // magenta — peak, same as the Severe verdict
       },
       // General-purpose status (forms, toasts).
       status: {
@@ -255,6 +257,7 @@
       // and timeline band fills. Single source of truth across M1/M2/M3.
       verdict: {
         quiet:    primitives.color.verdict.quiet,
+        light:    primitives.color.verdict.light,
         moderate: primitives.color.verdict.moderate,
         busy:     primitives.color.verdict.busy,
         severe:   primitives.color.verdict.severe
@@ -385,6 +388,7 @@
       status: primitives.color.status,
       verdict: {
         quiet:    primitives.color.verdict.quiet,
+        light:    primitives.color.verdict.light,
         moderate: primitives.color.verdict.moderate,
         busy:     primitives.color.verdict.busy,
         severe:   primitives.color.verdict.severe
