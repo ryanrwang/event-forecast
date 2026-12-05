@@ -676,3 +676,46 @@ disclaimer is the one line that must always be legible.
 Three components had grown their own `[hidden]` override after the same
 bug (an author `display: flex` beating the UA stylesheet's
 `display: none`). One global rule replaces them.
+
+## 2026-12-04 — Add-on listings and duplicate listings count once
+
+### Why
+
+Ticketmaster lists add-ons at the same venue and time as the game:
+"Leafs Fan Access Plus Ups: Fanboni", "Raptors Fan Access Plus Ups -
+On-Court Flag Bearer", "Mt. Joy - Signed Poster Add-on". The venue
+whitelist passed them through and each scored the venue's full
+capacity, so one Leafs night counted as four or five arena crowds. In
+the archive (2026-09-05 → 12-10, 97 days, 336 listings), 94 listings
+were extra copies at the same venue and start time, on 33 days. They
+inflated the day score about 3x (up to 4.7x) and the timeline peak
+about 3.75x, and turned 28 days Severe that were Busy or Moderate.
+Severe fell from 41 of 97 days to 13 once they were removed.
+
+### What
+
+- **`{"type": "Upsell"}` in `config/event_filters.json`.** Every
+  add-on seen carries TM type `Upsell` (subtypes `Special Entry`,
+  `Merchandise Voucher`), checked against all 161 Plus Ups listings and
+  the whole TM cache, and their own text says the ticket is not
+  included. It caught 92 of the 94. `segment = Miscellaneous` was
+  rejected as a rule: Raffi, Classic Albums Live and Dean Brody are
+  real crowds classified that way.
+- **One crowd per venue per start time** (`eventfilter.collapse_same_start`,
+  after the exclusion filter). A game listed twice, or a "2-Day Ticket"
+  beside the game, is one audience. It caught the other 2. Every
+  listing at one venue scores the same capacity, so which copy is kept
+  does not change the numbers; a non-Miscellaneous one is preferred.
+- **Different start times are never merged**, even when the crowd
+  windows overlap. "Take the largest while windows overlap" was
+  considered and rejected: it would merge early and late shows (7:00 and
+  9:30 PM at Massey Hall or Meridian Hall), which are two audiences.
+  Doubleheaders with a gap (Marlies 1:30 PM + Leafs 7:00 PM) and Royal
+  Horse Show sessions are kept too.
+- **Add-ons are hidden, not grouped.** Like the venue tours, they never
+  reach the day file, so the timeline, map and rail show the game only.
+  Grouping them under the game would add UI with no crowd information.
+
+Scoring constants and verdict thresholds are unchanged: the inputs got
+honest, not the scale. The archived days before this change keep their
+inflated numbers; re-scoring them is a separate decision.

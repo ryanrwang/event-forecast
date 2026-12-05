@@ -74,7 +74,7 @@ Until M0 lands, the page renders a placeholder shell (`Forecast loading…`) —
 | `pipeline/transit.py` | Per-day `transit_flags`: curated subway/GO stations per venue from `venue_stations.json`, plus the nearest streetcar stops from the GTFS set. Every station carries a `kind`; bus stops never ship. |
 | `pipeline/gtfs.py` | Static GTFS reduce → `stations_reduced.json`. Classifies each station's `kind` from `route_type` and drops kinds not in `city.json` `transit.keep_kinds`. |
 | `pipeline/manual_events.py` | Operator-curated crowd days (parades, marathons, festivals) from `manual_events.json`, modeled like any other event. Not discovery logic. |
-| `pipeline/eventfilter.py` | Exclusion filter for non-crowd listings at whitelisted venues (facility tours, parking, packages). Rules in `config/event_filters.json`. |
+| `pipeline/eventfilter.py` | Exclusion filter for non-crowd listings at whitelisted venues (facility tours, parking, packages, TM `Upsell` add-ons such as "Fan Access Plus Ups"). Rules in `config/event_filters.json`. Then `collapse_same_start`: one crowd per venue per exact start time (different start times are never merged, so early/late shows stay two crowds). |
 | `pipeline/ticketmaster.py` | Discovery API client + on-disk cache. M6: jittered backoff + per-city per-day budget reservation; raises `BudgetExhausted` when the day's TM quota is hit. |
 | `pipeline/status.py` | M6: writes `data/status.json` (TM freshness, GTFS freshness, zero-event sanity flag per city). Single source of truth for "is the data fresh?". |
 | `pipeline/budget.py` | M6: per-city per-day Ticketmaster call counter (`data/cache/ticketmaster/budget.json`). |
@@ -87,7 +87,7 @@ Until M0 lands, the page renders a placeholder shell (`Forecast loading…`) —
 | `DEPLOY.md` | M6: post-deploy verification runbook. |
 | `.htaccess` | `Cache-Control: no-cache` for the page, scripts, styles and SVG, so a deploy shows on the next reload (browsers otherwise guess a freshness lifetime from Last-Modified and keep old scripts for hours). Deployed with the rest; never exclude it. |
 | `config/cities.json` | List of configured city ids. MVP: `["toronto"]`. |
-| `config/event_filters.json` | Global (all-city) exclusion rules for non-crowd TM listings: classification matches + name patterns. Operator-tunable. |
+| `config/event_filters.json` | Global (all-city) exclusion rules for non-crowd TM listings: classification matches (venue tours, `type: Upsell` add-ons) + name patterns. Operator-tunable. |
 | `config/<city>/city.json` | Per-city config: id, name, tz, bbox, TM city query, `transit` (subway line ids, streetcar route pattern, kinds to keep). |
 | `config/<city>/venues.json` | Major-venue whitelist. Single source of truth for venue lat/lon + capacity. |
 | `config/<city>/venue_stations.json` | Curated station catalogue (subway + GO) and the one-to-three stations each venue funnels into, optionally `via` a surface route. Source of the "stations likely packed" list. |

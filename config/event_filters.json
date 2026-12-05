@@ -5,6 +5,10 @@
       "type": "Event Style",
       "subType": "Sightseeing/Facility",
       "_reason": "Venue tours (Rogers Centre Ballpark Tours, Guided Tours of Scotiabank Arena). A handful of visitors walking an empty building, not a crowd event."
+    },
+    {
+      "type": "Upsell",
+      "_reason": "Add-ons sold on top of a ticket and listed at the same venue and time as the main event: Leafs / Raptors 'Fan Access Plus Ups', poster add-ons, VIP upgrades. Their own listings say the game or concert ticket is not included, so they add no crowd. Before this rule each one scored a full arena (92 of 336 archived listings, Sept-Dec 2026)."
     }
   ],
   "exclude_name_patterns": [
