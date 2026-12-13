@@ -15,53 +15,6 @@
     ]
   },
   {
-    "station_id": "242",
-    "station_name": "Bay St at Dundas St West",
-    "kind": "streetcar",
-    "lat": 43.655673,
-    "lon": -79.38371,
-    "lines": [
-      "19",
-      "306",
-      "506"
-    ],
-    "venue_ids": [
-      "ed-mirvish-theatre",
-      "massey-hall"
-    ]
-  },
-  {
-    "station_id": "244",
-    "station_name": "Bay St at Elm St",
-    "kind": "streetcar",
-    "lat": 43.657262,
-    "lon": -79.384347,
-    "lines": [
-      "19",
-      "306",
-      "506"
-    ],
-    "venue_ids": [
-      "ed-mirvish-theatre",
-      "massey-hall"
-    ]
-  },
-  {
-    "station_id": "248",
-    "station_name": "Bay St at Gerrard St West",
-    "kind": "streetcar",
-    "lat": 43.65869,
-    "lon": -79.384942,
-    "lines": [
-      "19",
-      "306",
-      "506"
-    ],
-    "venue_ids": [
-      "ed-mirvish-theatre"
-    ]
-  },
-  {
     "station_id": "12314",
     "station_name": "Church St at Queen St East",
     "kind": "streetcar",
@@ -107,11 +60,11 @@
     ]
   },
   {
-    "station_id": "15065",
+    "station_id": "12955",
     "station_name": "Coxwell Ave at Queen St East",
     "kind": "streetcar",
-    "lat": 43.66634,
-    "lon": -79.316639,
+    "lat": 43.666447,
+    "lon": -79.316635,
     "lines": [
       "22",
       "301",
@@ -131,9 +84,7 @@
     "lon": -79.377175,
     "lines": [
       "305",
-      "306",
-      "505",
-      "506"
+      "505"
     ],
     "venue_ids": [
       "ed-mirvish-theatre",
@@ -148,9 +99,7 @@
     "lon": -79.374542,
     "lines": [
       "305",
-      "306",
-      "505",
-      "506"
+      "505"
     ],
     "venue_ids": [
       "ed-mirvish-theatre",
@@ -165,9 +114,7 @@
     "lon": -79.380755,
     "lines": [
       "305",
-      "306",
-      "505",
-      "506"
+      "505"
     ],
     "venue_ids": [
       "ed-mirvish-theatre",
@@ -182,9 +129,7 @@
     "lon": -79.383753,
     "lines": [
       "305",
-      "306",
-      "505",
-      "506"
+      "505"
     ],
     "venue_ids": [
       "ed-mirvish-theatre",
@@ -214,9 +159,7 @@
     "lon": -79.38119,
     "lines": [
       "305",
-      "306",
-      "505",
-      "506"
+      "505"
     ],
     "venue_ids": [
       "ed-mirvish-theatre",
