@@ -1,13 +1,13 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1797808317796,
+    "generatedTime": 1797834723067,
     "data": [
         {
             "type": "file",
             "name": ".ftp-deploy-sync-state.json",
             "size": 1491,
-            "hash": "06d876ad3f8bf4d99b12be290ae177c2934b2e48586114710a66bba76df10f33"
+            "hash": "a8ebbfa553c85228931f9d6db8d554463765c5bd4163ccead02b02f509706326"
         },
         {
             "type": "folder",
@@ -34,8 +34,8 @@
         {
             "type": "file",
             "name": "toronto/2026-12.json",
-            "size": 125681,
-            "hash": "2565314ac061bccf16895d912f09c5a169917a6dc9f823eedce635c77f0d38cf"
+            "size": 133816,
+            "hash": "f41da1d205647a6f08bef46699e65f2d71636cb1aff17a87a5d3132c183de8a0"
         }
     ]
 }
