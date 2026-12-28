@@ -1,13 +1,13 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1798443126090,
+    "generatedTime": 1798490311935,
     "data": [
         {
             "type": "file",
             "name": ".ftp-deploy-sync-state.json",
             "size": 1698,
-            "hash": "78c15ee1725cdd9fe03dcde28fb108714462e7195163f5e20ea3963098751e48"
+            "hash": "436b825d84c5d8e20c1047b2f7068fd37bc824ed4d060a47847189b42c589824"
         },
         {
             "type": "folder",
@@ -15,15 +15,15 @@
         },
         {
             "type": "file",
-            "name": "toronto/2026-10.json",
-            "size": 140519,
-            "hash": "55ffe9d6250c9b692df1e9f56ced912bc209c82a855a564b6448e5a30ef293a8"
-        },
-        {
-            "type": "file",
             "name": "toronto/2026-09.json",
             "size": 184678,
             "hash": "32634c9bb8368a3576324f988aefa39bb518c2f957bc8f0ad7d81575b4794640"
+        },
+        {
+            "type": "file",
+            "name": "toronto/2026-10.json",
+            "size": 140519,
+            "hash": "55ffe9d6250c9b692df1e9f56ced912bc209c82a855a564b6448e5a30ef293a8"
         },
         {
             "type": "file",
@@ -35,13 +35,13 @@
             "type": "file",
             "name": "toronto/2026-12.json",
             "size": 158807,
-            "hash": "931c375dfff697a05ae3575a97505f494b5a77abe50a88b929641a34098e5ab9"
+            "hash": "0d91ed2b4206d49ba89842b9f4573b4f9404555e116aa75bdafd18cbe7bb5e39"
         },
         {
             "type": "file",
             "name": "toronto/2027-01.json",
             "size": 24561,
-            "hash": "55d8d64747e75304aa45694f7649da52f3ae842c8b470085171ebb20867f55a0"
+            "hash": "78c0b5159acaffa41e5c4a8f6988f168f4dfc54e4daf6e9df40c9fbcb92c1684"
         }
     ]
 }
